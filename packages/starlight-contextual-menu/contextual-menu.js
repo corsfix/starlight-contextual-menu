@@ -1,13 +1,21 @@
-const DEFAULT_ACTIONS = {
+function getMarkdownUrl(trailingSlash) {
+  if (trailingSlash === "never") {
+    return window.location.origin + window.location.pathname.replace(/\/?$/, "") + ".md";
+  }
+  return new URL(
+    "index.md",
+    window.location.href.replace(/\/?$/, "/")
+  ).toString();
+}
+
+function makeDefaultActions(trailingSlash) {
+return {
   copy: {
     label: "Copy page",
     icon: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy-icon lucide-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
     className: "copy-action",
     action: async () => {
-      const markdownUrl = new URL(
-        "index.md",
-        window.location.href.replace(/\/?$/, "/")
-      ).toString();
+      const markdownUrl = getMarkdownUrl(trailingSlash);
       try {
         /**
          * The MIT License (MIT) Copyright (c) 2021 Cloudflare, Inc.
@@ -44,10 +52,7 @@ const DEFAULT_ACTIONS = {
     label: "View as Markdown",
     icon: `<svg xmlns="http://www.w3.org/2000/svg" width="208" height="128" viewBox="0 0 208 128"><rect width="198" height="118" x="5" y="5" ry="10" stroke="currentColor" stroke-width="10" fill="transparent"/><path stroke="currentColor" fill="currentColor" d="M30 98V30h20l20 25 20-25h20v68H90V59L70 84 50 59v39zm125 0l-30-33h20V30h20v35h20z"/></svg>`,
     action: () => {
-      window.open(
-        new URL("index.md", window.location.href.replace(/\/?$/, "/")),
-        "_blank"
-      );
+      window.open(getMarkdownUrl(trailingSlash), "_blank");
     },
   },
   chatgpt: {
@@ -83,17 +88,19 @@ const DEFAULT_ACTIONS = {
     },
   },
 };
+}
 
-function createMenuItemsFromActions(actions) {
+function createMenuItemsFromActions(actions, trailingSlash) {
+  const defaultActions = makeDefaultActions(trailingSlash);
   return actions
     .map((action) => {
       // Handle both string actions and object actions
       if (typeof action === "string") {
-        const menuItem = DEFAULT_ACTIONS[action];
+        const menuItem = defaultActions[action];
         if (!menuItem) {
           console.warn(
             `Unknown action: ${action}. Available actions: ${Object.keys(
-              DEFAULT_ACTIONS
+              defaultActions
             ).join(", ")}`
           );
           return null;
@@ -110,8 +117,9 @@ function createMenuItemsFromActions(actions) {
 }
 
 function initContextualMenu(config) {
+  const trailingSlash = config.trailingSlash || "ignore";
   // Generate menu items from actions or use provided menuItems
-  const menuItems = createMenuItemsFromActions(config.actions);
+  const menuItems = createMenuItemsFromActions(config.actions, trailingSlash);
 
   document.addEventListener("DOMContentLoaded", () => {
     const titleElement = document.querySelector(".sl-container>h1");
