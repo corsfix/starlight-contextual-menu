@@ -31,7 +31,7 @@ function starlightContextualMenuIntegration(config) {
             initContextualMenu(${JSON.stringify({
               actions: normalizedConfig.actions,
               hideMainActionLabel: config.hideMainActionLabel,
-            })});          
+            })});
           `
         );
       },
@@ -45,9 +45,14 @@ export default function starlightContextualMenu(userConfig) {
   return {
     name: "starlight-contextual-menu-plugin",
     hooks: {
-      "config:setup"({ addIntegration }) {
+      "config:setup"({ addIntegration, updateConfig }) {
         if (config.injectMarkdownRoutes !== false) {
           addIntegration(starlightMarkdownIntegration(config));
+          updateConfig({
+            components: {
+              Head: fileURLToPath(new URL('./components/Head.astro', import.meta.url)),
+            },
+          });
         }
         addIntegration(starlightContextualMenuIntegration(config));
       },
