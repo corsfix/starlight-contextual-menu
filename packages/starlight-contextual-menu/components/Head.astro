@@ -1,0 +1,8 @@
+---
+import Default from "@astrojs/starlight/components/Head.astro";
+
+const markdownHref = Astro.url.pathname.replace(/\/?$/, "/") + "index.md";
+---
+
+<Default {...Astro.props} />
+<link rel="alternate" type="text/markdown" href={markdownHref} />
