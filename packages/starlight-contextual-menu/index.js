@@ -52,11 +52,12 @@ export default function starlightContextualMenu(userConfig) {
   return {
     name: "starlight-contextual-menu-plugin",
     hooks: {
-      "config:setup"({ addIntegration, updateConfig }) {
+      "config:setup"({ addIntegration, updateConfig, config: starlightConfig }) {
         if (config.injectMarkdownRoutes !== false) {
           addIntegration(starlightMarkdownIntegration(config));
           updateConfig({
             components: {
+              ...starlightConfig.components,
               Head: fileURLToPath(new URL('./components/Head.astro', import.meta.url)),
             },
           });
