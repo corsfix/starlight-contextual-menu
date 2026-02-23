@@ -1,7 +1,9 @@
 ---
 import Default from "@astrojs/starlight/components/Head.astro";
 
-const markdownHref = Astro.url.pathname.replace(/\/?$/, "/") + "index.md";
+const markdownHref = Astro.url.pathname.endsWith("/")
+  ? Astro.url.pathname + "index.md"
+  : Astro.url.pathname + ".md";
 ---
 
 <Default {...Astro.props} />
